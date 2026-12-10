@@ -4,65 +4,72 @@
    "name": "SweetPea's HQ",
    "short": "HQ",
    "addr": "Back of 25 High St, Tewkesbury GL20 5AT",
-   "lat": 51.99235,
-   "lng": -2.1599,
+   "lat": 51.99428,
+   "lng": -2.15702,
    "col": "#622A3C",
-   "regular": "Tuesday, Thursday and Friday 9:30am to 4:30pm. Saturday 9:30am to 2pm."
+   "regular": "Tuesday, Thursday and Friday 9:30am to 4:30pm. Saturday 9:30am to 2pm.",
+   "maps": "https://maps.app.goo.gl/KvamGosVnaQugQnm9"
   },
   "bwb": {
    "name": "Bennetts Willow Barn",
    "short": "Willow Barn",
    "addr": "Manor Farm, Malvern Road, Lower Wick, Worcester WR2 4BS",
-   "lat": 52.1759,
-   "lng": -2.237,
+   "lat": 52.17175,
+   "lng": -2.23402,
    "col": "#1F6B45",
-   "regular": "Tuesday 12:30pm to 4pm. Friday and Saturday 10:30am to 2pm."
+   "regular": "Tuesday 12:30pm to 4pm. Friday and Saturday 10:30am to 2pm.",
+   "maps": "https://maps.app.goo.gl/rDrPsmf4KXaVKyDn6"
   },
   "tm": {
    "name": "Tewkesbury Market",
    "short": "Market",
-   "addr": "Spring Gardens car park, Tewkesbury",
-   "lat": 51.9942,
-   "lng": -2.1619,
+   "addr": "Spring Gardens car park, Oldbury Road, Tewkesbury GL20 5LZ",
+   "lat": 51.99491,
+   "lng": -2.15444,
    "col": "#1F5A8A",
-   "regular": "Every Wednesday, 9am to 3pm."
+   "regular": "Every Wednesday, 9am to 3pm.",
+   "maps": "https://maps.app.goo.gl/VL43J33PLqZnanSZ6"
   },
   "boat": {
    "name": "The Boathouse",
    "short": "Boathouse",
-   "addr": "Pittville Park boating lake, Cheltenham",
-   "lat": 51.9127,
-   "lng": -2.0697,
+   "addr": "The Boathouse, Pittville Park, Cheltenham GL52 2AP",
+   "lat": 51.91008,
+   "lng": -2.07037,
    "col": "#8A5200",
-   "regular": "Every Thursday, 10am to 3pm."
+   "regular": "Every Thursday, 10am to 3pm.",
+   "maps": "https://maps.app.goo.gl/Y9QcJvxK1hmgHX199"
   },
   "cfm": {
    "name": "Cheltenham Farmers Market",
    "short": "Farmers Market",
    "addr": "Promenade, Cheltenham GL50 1LE",
-   "lat": 51.8987,
-   "lng": -2.0783,
+   "lat": 51.90026,
+   "lng": -2.07589,
    "col": "#5E3A96",
    "regular": "2nd and last Friday of the month, 9am to 2pm.",
-   "note": "No harness fittings at this market."
+   "note": "No harness fittings at this market.",
+   "maps": "https://maps.app.goo.gl/EXnkNUNLgqgduoLC6"
   },
   "cdo": {
    "name": "Cotswolds Designer Outlet",
    "short": "Outlet",
    "addr": "Platinum Drive, Tewkesbury GL20 7FY",
-   "lat": 51.998,
-   "lng": -2.114,
+   "lat": 51.99645,
+   "lng": -2.11299,
    "col": "#A3332F",
-   "regular": "Two Sundays a month, 10:30am to 4:30pm. Dates in the calendar."
+   "regular": "Two Sundays a month, 10:30am to 4:30pm. Dates in the calendar.",
+   "maps": "https://maps.app.goo.gl/PtM2nb5bwnXb6mca6"
   },
   "ffm": {
    "name": "Tewkesbury Fine Food and Craft Market",
    "short": "Fine Food Market",
    "addr": "High Street, Tewkesbury",
-   "lat": 51.9935,
-   "lng": -2.1593,
+   "lat": 51.99479,
+   "lng": -2.15668,
    "col": "#2E5E5E",
-   "regular": "Selected Sundays, 10am to 4pm. Dates in the calendar."
+   "regular": "Selected Sundays, 10am to 4pm. Dates in the calendar.",
+   "maps": "https://maps.app.goo.gl/hvxxhrYhnmxKc5tSA"
   }
  },
  "weekly": {

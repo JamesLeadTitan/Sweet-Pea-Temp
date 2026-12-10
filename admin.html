@@ -119,6 +119,7 @@ function placeOpts(sel,extra){return order().map(function(k){return '<option val
 function api(path,opt){return fetch(path,Object.assign({credentials:'same-origin',cache:'no-store'},opt||{})).then(function(r){return r.json().then(function(d){d._status=r.status;return d})})}
 function changed(){dirty=true;$('#save').disabled=false;var m=$('#msg');m.className='';m.textContent='You have changes. Press Save to put them on the website.'}
 function postcodeOf(s){var m=String(s||'').toUpperCase().match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/);return m?m[0]:''}
+function pinFrom(u){return fetch('/api/pin?u='+encodeURIComponent(u),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){return d&&d.lat!=null?d:null}).catch(function(){return null})}
 function lookup(pc){return fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc)).then(function(r){return r.json()}).then(function(d){return d&&d.result?{lat:d.result.latitude,lng:d.result.longitude}:null}).catch(function(){return null})}
 
 /* ---------- posters ---------- */
@@ -174,7 +175,8 @@ function eventForm(){var e=form.o,isNew=!e.loc;
   '<label class="f"><span>Where</span><select id="f-loc">'+placeOpts(e.loc,'<option value=""'+(isNew?' selected':'')+'>Somewhere new...</option>')+'</select></label></div>'+
   '<div id="f-new"'+(isNew?'':' hidden')+'><div class="row r2"><label class="f"><span>Name of the place</span><input id="f-name" value="'+esc(e.name)+'" placeholder="Malvern Dog Show"></label>'+
   '<label class="f"><span>Address with postcode</span><input id="f-addr" value="'+esc(e.addr)+'" placeholder="Three Counties Showground, WR13 6NW"></label></div>'+
-  '<p class="help" style="margin-top:-4px">Put the postcode in the address and we will add a pin to the map.</p></div>'+
+  '<label class="f"><span>Google Maps link (best for an exact pin)</span><input id="f-maps" value="'+esc(e.maps)+'" placeholder="https://maps.app.goo.gl/..."></label>'+
+  '<p class="help" style="margin-top:-4px">Open the place in Google Maps, tap Share, copy the link and paste it here. No link? Put the postcode in the address and we will add a pin.</p></div>'+
   '<div class="row r2"><label class="f"><span>From</span><input type="time" id="f-from" value="'+(e.from||'10:00')+'"></label><label class="f"><span>To</span><input type="time" id="f-to" value="'+(e.to||'16:00')+'"></label></div>'+
   '<label class="f"><span>Note (if you want one)</span><input id="f-note" value="'+esc(e.note)+'" placeholder="Stand 14, by the main ring"></label>'+
   posterBox(e.poster,'f','f-poster')+
@@ -199,8 +201,10 @@ function saveEvent(){
   if(loc){e.loc=loc;return finish()}
   e.name=$('#f-name').value.trim();e.addr=$('#f-addr').value.trim();
   if(!e.name)return ferr('Type the name of the place.');
-  var pc=postcodeOf(e.addr),old=form.o;
-  if(old.lat&&old.addr===e.addr){e.lat=old.lat;e.lng=old.lng;return finish()}
+  var pc=postcodeOf(e.addr),old=form.o,mp=$('#f-maps').value.trim();
+  if(mp){if(old.lat&&old.maps===mp){e.maps=mp;e.lat=old.lat;e.lng=old.lng;return finish()}
+    ferr('Finding the pin...');return pinFrom(mp).then(function(p){if(!p)return ferr('We could not find a pin in that Google Maps link. Check the link, or clear it and use the postcode.');e.maps=mp;e.lat=p.lat;e.lng=p.lng;finish()})}
+  if(old.lat&&old.addr===e.addr&&!old.maps){e.lat=old.lat;e.lng=old.lng;return finish()}
   if(!pc)return finish();
   lookup(pc).then(function(p){if(p){e.lat=p.lat;e.lng=p.lng}finish()});
 }
@@ -244,7 +248,9 @@ function renderPlaces(){
     h+='<div class="card"><div class="row r2"><label class="f"><span>Name</span><input data-p="'+k+'" data-f="name" value="'+esc(l.name)+'"></label>'+
     '<label class="f"><span>Short name (for the calendar key)</span><input data-p="'+k+'" data-f="short" value="'+esc(l.short)+'"></label></div>'+
     '<label class="f"><span>Address with postcode</span><input data-p="'+k+'" data-f="addr" value="'+esc(l.addr)+'"></label>'+
-    '<p class="pin '+(l.lat!=null?'ok':'no')+'">'+(l.lat!=null?'&#10003; On the map':'Not on the map yet. Add a postcode to the address.')+'</p>'+
+    '<label class="f"><span>Google Maps link (for an exact pin)</span><input data-p="'+k+'" data-f="maps" value="'+esc(l.maps)+'" placeholder="https://maps.app.goo.gl/..."></label>'+
+    '<p class="pin '+(l._bad||l.lat==null?'no':'ok')+'">'+(l._bad?'We could not find a pin in that link. Check it and paste it again.':l.lat==null?'Not on the map yet. Paste the Google Maps link, or add a postcode to the address.':l.maps?'&#10003; On the map, exact pin from your Google Maps link':'&#10003; On the map, near the postcode. For an exact pin, paste the Google Maps link.')+'</p>'+
+    '<p class="help" style="margin-top:-4px">Open the place in Google Maps, tap Share, copy the link and paste it here.</p>'+
     '<label class="f" style="margin-top:8px"><span>When you are there (shown on the website)</span><input data-p="'+k+'" data-f="regular" value="'+esc(l.regular)+'" placeholder="Every Wednesday, 9am to 3pm."></label>'+
     '<label class="f"><span>Extra note (if you want one)</span><input data-p="'+k+'" data-f="note" value="'+esc(l.note)+'" placeholder="No harness fittings here."></label>'+
     posterBox(l.poster,'p:'+k)+'<p class="help" style="margin-top:-8px">The poster shows on the website on every day you are here.</p>'+
@@ -289,7 +295,12 @@ document.addEventListener('change',function(ev){var t=ev.target,d=t.dataset;
   if(t.id==='f-closed')$('#f-times').hidden=t.checked;
   if(d.w!=null){var v=t.value;if(d.f!=='0'&&!v)return;S.weekly[d.w][+d.i][+d.f]=v;changed()}
   if(d.m!=null){var m=S.monthly[+d.m];m[d.f]=(d.f==='n'||d.f==='dow')?+t.value:t.value;changed()}
-  if(d.p!=null){var l=S.locs[d.p];if(d.f==='addr'){l.addr=t.value.trim();var pc=postcodeOf(l.addr);changed();
+  if(d.p!=null){var l=S.locs[d.p];
+    if(d.f==='maps'){var u=t.value.trim();delete l._bad;
+      if(!u){delete l.maps;changed();var pc0=postcodeOf(l.addr);if(pc0)lookup(pc0).then(function(p){if(p){l.lat=p.lat;l.lng=p.lng}render()});else render();return}
+      pinFrom(u).then(function(p){if(p){l.maps=u;l.lat=p.lat;l.lng=p.lng;changed()}else l._bad=true;render()});return}
+    if(d.f==='addr'){l.addr=t.value.trim();var pc=postcodeOf(l.addr);changed();
+      if(l.maps)return render();
       if(pc)lookup(pc).then(function(p){if(p){l.lat=p.lat;l.lng=p.lng}else{l.lat=null;l.lng=null}render()});else render();return}
     l[d.f]=t.value.trim();if(d.f==='name'&&!l.short)l.short=l.name;changed()}
 });
